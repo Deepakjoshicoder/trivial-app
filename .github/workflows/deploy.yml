@@ -1,0 +1,24 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t trivial-app .
+
+      - name: Run container
+        run: docker run -d -p 3000:3000 --name test-container trivial-app
+
+      - name: Wait for app to start
+        run: sleep 3
+
+      - name: Test health endpoint
+        run: curl --fail http://localhost:3000/health
